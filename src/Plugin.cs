@@ -566,13 +566,13 @@ namespace RavenRoute
             _debugLogging = Config.Bind(
                 "Diagnostics",
                 "DebugLogging",
-                true,
+                false,
                 "Emit verbose diagnostic events (Large Map transitions, reflection probes, queue snapshots, HUD visibility).");
 
             _writeDebugLogFile = Config.Bind(
                 "Diagnostics",
                 "WriteDebugLogFile",
-                true,
+                false,
                 "Mirror RavenRoute log lines to BepInEx/config/RavenRoute/ravenroute-debug.log.");
 
             _logRawMapInputs = Config.Bind(

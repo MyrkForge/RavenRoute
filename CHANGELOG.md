@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2] - 2026-12-02
+- Disabled debuging by default.
+
+## [1.0.1] - 2026-12-02
+- Updated Dependency
+
 ## [1.0.0] - 2026-12-02
 ### Added
 - First public release of RavenRoute.
