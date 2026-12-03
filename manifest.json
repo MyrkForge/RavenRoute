@@ -1,0 +1,9 @@
+{
+  "name": "RavenRoute",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/MyrkForge/RavenRoute",
+  "description": "A fully immersive, controller-supported waypoint queue mod for Valheim featuring in-world HUD guides, a docked Large Map manager, and custom map pins.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2202"
+  ]
+}
