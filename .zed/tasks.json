@@ -42,5 +42,16 @@
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always"
-  }
+  },
+  {
+      "label": "MyrkForge: Publish Release (from manifest.json)",
+      "command": "bash",
+      "args": [
+        "-lc",
+        "cd /home/joe/Documents/Projects/Valheim/RavenRoute && ./Scripts/repo-manager.sh container release"
+      ],
+      "use_new_terminal": false,
+      "allow_concurrent_runs": false,
+      "reveal": "always"
+    }
 ]
