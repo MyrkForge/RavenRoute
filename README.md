@@ -2,12 +2,22 @@
 
 An immersive, fully customizable waypoint queue and route mod for **Valheim**. RavenRoute adds a seamless, native-feeling system to queue up multiple destinations, graves, and points of interest, guide you dynamically through the world, and manage them with Mouse/Keyboard or Gamepad.
 
+## Screenshots
+
+| In-World Wingtip HUD | Large Map — Collapsed Drawer (Mouse & Keyboard) | Large Map — Collapsed Drawer (Gamepad) |
+| :---: | :---: |
+| ![In-World Wingtip HUD](https://raw.githubusercontent.com/MyrkForge/RavenRoute/main/assets/hud-wingtip.png) | ![Collapsed Route Drawer KMB](https://raw.githubusercontent.com/MyrkForge/RavenRoute/main/assets/map-drawer-collapsed-kbm.png) | ![Collapsed Route Drawer Gamepad](https://raw.githubusercontent.com/MyrkForge/RavenRoute/main/assets/map-drawer-collapsed-gamepad.png) |
+
+| Large Map — Expanded (Mouse & Keyboard) | Large Map — Expanded (Gamepad) |
+| :---: | :---: |
+| ![Expanded Route Drawer KBM](https://raw.githubusercontent.com/MyrkForge/RavenRoute/main/assets/map-drawer-expanded-kbm.png) | ![Expanded Route Drawer Gamepad](https://raw.githubusercontent.com/MyrkForge/RavenRoute/main/assets/map-drawer-expanded-gamepad.png) |
+
 ## Features
 
 - **In-World HUD (Wingtip HUD):** Shows directional cues, names, and distances for your active waypoint on a subtle, hand-drawn HUD. Handles grave markers and regular waypoints seamlessly.
 - **Docked Large Map Drawer:** A collapsible list that fits the side margin of your Large Map. Show or hide, expand to organize, or collapse back to stay out of your way on any resolution.
 - **Full Gamepad Focus Isolation:** Activate with `R3` (`JoyRStick`). Fully isolates gamepad controls so you can select, set active, reorder, or remove stops without affecting zoom, panning, or map pins. Press `B` to step back without closing your map.
-- **Dynamic Map Pins:** Places custom Viking raven-head markers directly on your map, tinted Gold for the active target, White for queued stops, and Coral-Red for graves. Steady, fixed-size markers.
+- **Dynamic Map Pins:** Places custom Viking raven-head markers directly on your map, tinted Gold for the active target, White for queued stops, and Coral-Red for graves. Updated in place without map-toggle flicker, and kept non-persistent (`m_save = false`) so route pins never clutter your permanent map or cartography table.
 - **FIFO Waypoint Cap:** Configurable cap on manual destinations (default `10`, plus unlimited tombstones/graves) so map rendering stays uncluttered and your route stays manageable.
 
 ## Controls
@@ -32,6 +42,22 @@ An immersive, fully customizable waypoint queue and route mod for **Valheim**. R
 1. Install **BepInEx Pack for Valheim** through your mod manager (or manually).
 2. Place `RavenRoute.dll` into your `BepInEx/plugins/` folder.
 3. Configure hotkeys and settings in-game or via your mod manager's config editor (`com.myrkforge.valheim.ravenroute.cfg`).
+
+## Changelog
+
+### [1.0.3] - 2026-12-14
+- **In-Place Map Pin Updates:** Updated map pins in place by stable waypoint ID instead of wiping and recreating all pins on route edits or map toggles.
+- **Non-Persistent Pin Boundaries:** Kept queued route pins non-persistent (`m_save = false`) and excluded from cartography table sharing.
+- **Modular Shared Utilities:** Extracted reusable pin lifecycle and fallback icon helpers into `ValheimModShared`.
+
+### [1.0.2] - 2026-12-02
+- Disabled debugging by default.
+
+### [1.0.1] - 2026-12-02
+- Updated dependency.
+
+### [1.0.0] - 2026-12-02
+- First public release of RavenRoute (Wingtip HUD, collapsible Large Map drawer, full gamepad focus isolation, custom 64x64 raven pins, and session auto-save).
 
 ## Source Code & Issue Tracker
 

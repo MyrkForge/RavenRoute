@@ -1,7 +1,13 @@
 # Changelog
 
+## [1.0.3] - 2026-12-14
+### Changed
+- **In-Place Map Pin Updates:** Refactored map pin management onto the shared `ValheimModShared` in-place `Minimap.PinData` layer keyed by stable waypoint ID, updating positions, labels, and active/queued/grave icons in place without wiping and recreating pins on route edits or map toggles.
+- **Non-Persistent Pin Boundaries:** Enforced `m_save = false` for queued route pins so temporary navigation markers are never saved into world map data or shared onto the cartography table.
+- **Modular Shared Utilities:** Extracted reusable pin lifecycle and fallback icon helpers into `ValheimModShared` so future MyrkForge mods share the same low-churn pin behavior.
+
 ## [1.0.2] - 2026-12-02
-- Disabled debuging by default.
+- Disabled debugging by default.
 
 ## [1.0.1] - 2026-12-02
 - Updated Dependency

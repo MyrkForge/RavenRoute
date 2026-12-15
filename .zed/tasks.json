@@ -1,0 +1,46 @@
+[
+  {
+    "label": "MyrkForge: Build Mod (Podman)",
+    "command": "bash",
+    "args": [
+      "-lc",
+      "MOD_DIR=\"$(dirname \"${ZED_FILE:-/home/joe/Documents/Projects/Valheim/RavenRoute/src/Plugin.cs}\")\"; while [[ \"$MOD_DIR\" != \"/\" && ! -x \"$MOD_DIR/Scripts/build.sh\" ]]; do MOD_DIR=\"$(dirname \"$MOD_DIR\")\"; done; cd \"$MOD_DIR\" && ./Scripts/build.sh"
+    ],
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "MyrkForge: Package Thunderstore Zip",
+    "command": "bash",
+    "args": [
+      "-lc",
+      "MOD_DIR=\"$(dirname \"${ZED_FILE:-/home/joe/Documents/Projects/Valheim/RavenRoute/src/Plugin.cs}\")\"; while [[ \"$MOD_DIR\" != \"/\" && ! -x \"$MOD_DIR/Scripts/package-thunderstore.sh\" ]]; do MOD_DIR=\"$(dirname \"$MOD_DIR\")\"; done; cd \"$MOD_DIR\" && ./Scripts/package-thunderstore.sh"
+    ],
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "MyrkForge: Sync Dev to Gitea (Container)",
+    "command": "bash",
+    "args": [
+      "-lc",
+      "MOD_DIR=\"$(dirname \"${ZED_FILE:-/home/joe/Documents/Projects/Valheim/RavenRoute/src/Plugin.cs}\")\"; while [[ \"$MOD_DIR\" != \"/\" && ! -x \"$MOD_DIR/Scripts/repo-manager.sh\" ]]; do MOD_DIR=\"$(dirname \"$MOD_DIR\")\"; done; cd \"$MOD_DIR\" && ./Scripts/repo-manager.sh container sync-dev \"WIP: update mod\""
+    ],
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "MyrkForge: Clean Build & Packaging Artifacts",
+    "command": "bash",
+    "args": [
+      "-lc",
+      "MOD_DIR=\"$(dirname \"${ZED_FILE:-/home/joe/Documents/Projects/Valheim/RavenRoute/src/Plugin.cs}\")\"; while [[ \"$MOD_DIR\" != \"/\" && ! -x \"$MOD_DIR/Scripts/repo-manager.sh\" ]]; do MOD_DIR=\"$(dirname \"$MOD_DIR\")\"; done; cd \"$MOD_DIR\" && ./Scripts/repo-manager.sh clean-artifacts"
+    ],
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  }
+]

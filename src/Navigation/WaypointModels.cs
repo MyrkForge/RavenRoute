@@ -11,13 +11,15 @@ namespace RavenRoute.Navigation
     /// </summary>
     public sealed class Waypoint
     {
+        public string Id { get; }
         public string Name { get; set; }
         public float X { get; set; }
         public float Z { get; set; }
         public bool IsGrave { get; set; }
 
-        public Waypoint(float x, float z, string? name = null, bool isGrave = false)
+        public Waypoint(float x, float z, string? name = null, bool isGrave = false, string? id = null)
         {
+            Id = string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString("N") : id!.Trim();
             X = x;
             Z = z;
             Name = name?.Trim() ?? string.Empty;
@@ -57,6 +59,7 @@ namespace RavenRoute.Navigation
         {
             return new Dictionary<string, object?>
             {
+                ["id"] = Id,
                 ["name"] = Name,
                 ["x"] = Math.Round(X, 2),
                 ["z"] = Math.Round(Z, 2),
@@ -77,10 +80,11 @@ namespace RavenRoute.Navigation
                 return false;
             }
 
+            string? id = dict.TryGetValue("id", out object? rawId) && rawId is string idStr ? idStr : null;
             string name = dict.TryGetValue("name", out object? rawName) && rawName is string s ? s : string.Empty;
             bool isGrave = dict.TryGetValue("isGrave", out object? rawGrave) && rawGrave is bool b && b;
 
-            waypoint = new Waypoint(x, z, name, isGrave);
+            waypoint = new Waypoint(x, z, name, isGrave, id);
             return true;
         }
 

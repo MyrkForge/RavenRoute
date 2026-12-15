@@ -8,7 +8,20 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
     <NoWarn>$(NoWarn);CS8619</NoWarn>
+    <SharedCodeDir Condition="'$(SharedCodeDir)' == '' and Exists('src/Shared/DiagnosticLogger.cs')">src/Shared</SharedCodeDir>
+    <SharedCodeDir Condition="'$(SharedCodeDir)' == '' and Exists('../Shared')">../Shared</SharedCodeDir>
   </PropertyGroup>
+
+  <ItemGroup>
+      <!-- Exclude bind-mounted Shared/ from wildcard globbing; opt in only to chunks RavenRoute uses -->
+      <Compile Remove="src/Shared/**/*.cs" />
+      <Compile Include="$(SharedCodeDir)/DiagnosticLogger.cs" Link="Shared/DiagnosticLogger.cs" />
+      <Compile Include="$(SharedCodeDir)/FileConfigIO.cs" Link="Shared/FileConfigIO.cs" />
+      <Compile Include="$(SharedCodeDir)/UiComponents.cs" Link="Shared/UiComponents.cs" />
+      <Compile Include="$(SharedCodeDir)/PinSpec.cs" Link="Shared/PinSpec.cs" />
+      <Compile Include="$(SharedCodeDir)/PinIconFallback.cs" Link="Shared/PinIconFallback.cs" />
+      <Compile Include="$(SharedCodeDir)/InPlacePinManager.cs" Link="Shared/InPlacePinManager.cs" />
+    </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="All" />

@@ -7,13 +7,14 @@ using ValheimModShared;
 namespace RavenRoute.UI
 {
     /// <summary>
-    /// Maintains custom raven-head map pins on Valheim's Minimap for every queued Waypoint.
+    /// Maintains custom raven-head map pins on Valheim's Minimap for every queued Waypoint
+    /// using the shared InPlacePinManager keyed by stable Waypoint.Id.
     /// Decodes a 30x15 Unicode Braille silhouette (60x60 dots) into centered 64x64 sprites
-    /// (Gold = active #1, White = queued, Coral-Red = grave) with m_animate=false.
+    /// (Gold = active #1, White = queued, Coral-Red = grave) with Save=false and Animate=false.
     /// </summary>
     public sealed class RavenMapPinManager : IDisposable
     {
-        private static readonly HashSet<Minimap.PinData> ManagedPins = new HashSet<Minimap.PinData>();
+        private static RavenMapPinManager? _activeInstance;
 
         private static readonly string[] BrailleSilhouette =
         {
@@ -36,8 +37,10 @@ namespace RavenRoute.UI
 
         private readonly RouteController _routeController;
         private readonly DiagnosticLogger _logger;
-        private readonly List<Minimap.PinData> _activePins = new List<Minimap.PinData>();
+        private readonly InPlacePinManager<string> _pinManager;
+        private readonly HashSet<string> _activeKeys = new HashSet<string>(StringComparer.Ordinal);
 
+        private Minimap? _lastMinimap;
         private Texture2D? _activeTex;
         private Texture2D? _queuedTex;
         private Texture2D? _graveTex;
@@ -52,17 +55,23 @@ namespace RavenRoute.UI
         {
             _routeController = routeController;
             _logger = logger;
+            _pinManager = new InPlacePinManager<string>(
+                comparer: StringComparer.Ordinal,
+                positionEpsilon: 0.05f,
+                onPinsMutated: MapFocusInputPatch.RefreshMinimapPins);
+
+            _activeInstance = this;
             _routeController.RouteChanged += OnRouteChanged;
         }
 
         public static bool IsManagedPin(Minimap.PinData pin)
         {
-            return ManagedPins.Contains(pin);
+            return _activeInstance != null && _activeInstance._pinManager.OwnsPin(pin);
         }
 
         public void Tick()
         {
-            if (_disposed || !_dirty)
+            if (_disposed)
             {
                 return;
             }
@@ -70,41 +79,35 @@ namespace RavenRoute.UI
             Minimap? minimap = Minimap.instance;
             if (minimap == null)
             {
+                _lastMinimap = null;
+                return;
+            }
+
+            if (!ReferenceEquals(minimap, _lastMinimap))
+            {
+                _lastMinimap = minimap;
+                _dirty = true;
+            }
+
+            if (!_dirty)
+            {
                 return;
             }
 
             _dirty = false;
-            RebuildPins(minimap);
+            SyncPins();
         }
 
         public void ClearAllPins()
         {
-            Minimap? minimap = Minimap.instance;
-            for (int i = 0; i < _activePins.Count; i++)
+            if (_pinManager.Clear())
             {
-                Minimap.PinData pin = _activePins[i];
-                ManagedPins.Remove(pin);
-
-                if (minimap != null)
-                {
-                    try
-                    {
-                        minimap.RemovePin(pin);
-                    }
-                    catch
-                    {
-                        // Ignore safely if Minimap is tearing down.
-                    }
-                }
+                _dirty = true;
             }
-
-            _activePins.Clear();
-            MapFocusInputPatch.RefreshMinimapPins(minimap);
         }
 
-        private void RebuildPins(Minimap minimap)
+        private void SyncPins()
         {
-            ClearAllPins();
             EnsureRavenSprites();
 
             if (_activeSprite == null || _queuedSprite == null || _graveSprite == null)
@@ -113,30 +116,40 @@ namespace RavenRoute.UI
             }
 
             IReadOnlyList<Waypoint> queue = _routeController.Queue;
+            _activeKeys.Clear();
+            for (int i = 0; i < queue.Count; i++)
+            {
+                _activeKeys.Add(queue[i].Id);
+            }
+
+            // 1. Remove only pins whose waypoints are no longer in the queue.
+            bool mutated = _pinManager.RetainOnly(_activeKeys, notify: false);
+
+            // 2. Add new pins or update existing pins in place (position, label, active/queued/grave icon).
             for (int i = 0; i < queue.Count; i++)
             {
                 Waypoint wp = queue[i];
-                string label = $"{i + 1}. {wp.DisplayName}";
-                var worldPos = new Vector3(wp.X, 0f, wp.Z);
+                var spec = new PinSpec
+                {
+                    WorldPos = new Vector3(wp.X, 0f, wp.Z),
+                    Name = $"{i + 1}. {wp.DisplayName}",
+                    PinType = Minimap.PinType.Icon3,
+                    Icon = wp.IsGrave
+                        ? _graveSprite
+                        : (i == 0 ? _activeSprite : _queuedSprite),
+                    Animate = false,
+                    IsChecked = false,
+                    Save = false
+                };
 
-                Minimap.PinData pin = minimap.AddPin(
-                    worldPos,
-                    Minimap.PinType.Icon3,
-                    label,
-                    save: false,
-                    isChecked: false);
-
-                pin.m_icon = wp.IsGrave
-                ? _graveSprite
-                : (i == 0 ? _activeSprite : _queuedSprite);
-                pin.m_animate = false;
-
-                _activePins.Add(pin);
-                ManagedPins.Add(pin);
+                mutated |= _pinManager.Upsert(wp.Id, spec, notify: false);
             }
 
-            MapFocusInputPatch.RefreshMinimapPins(minimap);
-            _logger.Debug($"[MapPins] Synced {_activePins.Count} raven map pin(s).");
+            if (mutated)
+            {
+                _pinManager.NotifyMutated();
+                _logger.Debug($"[MapPins] Synced {_pinManager.Count} raven map pin(s) in place.");
+            }
         }
 
         private void EnsureRavenSprites()
@@ -150,15 +163,15 @@ namespace RavenRoute.UI
 
             (_activeTex, _activeSprite) = CreateBrailleRavenSprite(
                 fill: new Color32(247, 208, 96, 255),   // Viking gold (active target #1)
-            outline: outline);
+                outline: outline);
 
             (_queuedTex, _queuedSprite) = CreateBrailleRavenSprite(
                 fill: new Color32(245, 242, 235, 255),  // Crisp white (queued stops)
-            outline: outline);
+                outline: outline);
 
             (_graveTex, _graveSprite) = CreateBrailleRavenSprite(
                 fill: new Color32(255, 107, 87, 255),   // Coral-red (grave stops)
-            outline: outline);
+                outline: outline);
         }
 
         private static (Texture2D Tex, Sprite Sprite) CreateBrailleRavenSprite(Color32 fill, Color32 outline)
@@ -354,8 +367,8 @@ namespace RavenRoute.UI
             Sprite sprite = Sprite.Create(
                 tex,
                 new Rect(0, 0, texSize, texSize),
-                                          new Vector2(0.5f, 0.5f),
-                                          pixelsPerUnit: texSize);
+                new Vector2(0.5f, 0.5f),
+                pixelsPerUnit: texSize);
 
             return (tex, sprite);
         }
@@ -373,7 +386,12 @@ namespace RavenRoute.UI
             }
 
             _routeController.RouteChanged -= OnRouteChanged;
-            ClearAllPins();
+            _pinManager.Dispose();
+
+            if (ReferenceEquals(_activeInstance, this))
+            {
+                _activeInstance = null;
+            }
 
             DestroyAsset(ref _activeSprite);
             DestroyAsset(ref _queuedSprite);

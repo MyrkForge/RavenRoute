@@ -12,9 +12,9 @@ namespace RavenRoute
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string PluginGuid = "com.MyrkForge.ravenroute";
+        public const string PluginGuid = "com.ravenroute.valheim";
         public const string PluginName = "RavenRoute";
-        public const string PluginVersion = "1.0.0";
+        public const string PluginVersion = "1.0.3";
 
         private Harmony? _harmony;
         private DiagnosticLogger? _diagnosticLogger;
@@ -111,14 +111,6 @@ namespace RavenRoute
                 removeDeathPinOnRetrieval: _removeDeathPinOnRetrieval!,
                 removeDeathPinOnEmptyDeath: _removeDeathPinOnEmptyDeath!,
                 maxWaypoints: _maxWaypoints!);
-
-            _maxWaypoints = Config.Bind(
-                "Navigation",
-                "MaxWaypoints",
-                10,
-                new ConfigDescription(
-                    "Maximum number of user-added waypoints allowed in the queue (1 - 10). Grave waypoints and manual JSON edits can exceed this limit.",
-                                      new AcceptableValueRange<int>(1, 10)));
 
             GravePatches.Bind(_routeController, _diagnosticLogger, () => _enabled != null && _enabled.Value);
 
@@ -320,6 +312,14 @@ namespace RavenRoute
                 new ConfigDescription(
                     "Horizontal distance in meters (X, Z) required to auto-advance to the next stop.",
                                       new AcceptableValueRange<float>(1.0f, 100.0f)));
+
+            _maxWaypoints = Config.Bind(
+                "Navigation",
+                "MaxWaypoints",
+                10,
+                new ConfigDescription(
+                    "Maximum number of user-added waypoints allowed in the queue (1 - 10). Grave waypoints and manual JSON edits can exceed this limit.",
+                                      new AcceptableValueRange<int>(1, 10)));
 
             _autoGravePriority = Config.Bind(
                 "Navigation",
@@ -566,13 +566,13 @@ namespace RavenRoute
             _debugLogging = Config.Bind(
                 "Diagnostics",
                 "DebugLogging",
-                false,
+                true,
                 "Emit verbose diagnostic events (Large Map transitions, reflection probes, queue snapshots, HUD visibility).");
 
             _writeDebugLogFile = Config.Bind(
                 "Diagnostics",
                 "WriteDebugLogFile",
-                false,
+                true,
                 "Mirror RavenRoute log lines to BepInEx/config/RavenRoute/ravenroute-debug.log.");
 
             _logRawMapInputs = Config.Bind(
