@@ -5,7 +5,7 @@ An immersive, fully customizable waypoint queue and route mod for **Valheim**. R
 ## Screenshots
 
 | In-World Wingtip HUD | Large Map — Collapsed Drawer (Mouse & Keyboard) | Large Map — Collapsed Drawer (Gamepad) |
-| :---: | :---: |
+| :---: | :---: | :---: |
 | ![In-World Wingtip HUD](https://raw.githubusercontent.com/MyrkForge/RavenRoute/main/assets/hud-wingtip.png) | ![Collapsed Route Drawer KMB](https://raw.githubusercontent.com/MyrkForge/RavenRoute/main/assets/map-drawer-collapsed-kbm.png) | ![Collapsed Route Drawer Gamepad](https://raw.githubusercontent.com/MyrkForge/RavenRoute/main/assets/map-drawer-collapsed-gamepad.png) |
 
 | Large Map — Expanded (Mouse & Keyboard) | Large Map — Expanded (Gamepad) |
