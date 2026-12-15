@@ -22,5 +22,6 @@ dist/
 Thumbs.db
 .vs/
 .vscode/
+.zed/
 *.swp
 Libs/
