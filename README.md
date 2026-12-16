@@ -41,9 +41,14 @@ An immersive, fully customizable waypoint queue and route mod for **Valheim**. R
 
 1. Install **BepInEx Pack for Valheim** through your mod manager (or manually).
 2. Place `RavenRoute.dll` into your `BepInEx/plugins/` folder.
-3. Configure hotkeys and settings in-game or via your mod manager's config editor (`com.myrkforge.valheim.ravenroute.cfg`).
+3. Configure hotkeys and settings in-game or via your mod manager's config editor (`myrkforge.RavenRoute.cfg`).
 
 ## Changelog
+
+## [1.0.4] - 2026-12-16
+### Changed
+- **Unified Config Filename & Migration:** Standardized the BepInEx plugin GUID to `myrkforge.RavenRoute` (`myrkforge.RavenRoute.cfg`) and added automatic first-run migration from the legacy `com.ravenroute.valheim.cfg` file (backing up the legacy file as `.migrated.bak`).
+- **Default Logging:** Disabled verbose debug logging by default for normal gameplay.
 
 ### [1.0.3] - 2026-12-14
 - **In-Place Map Pin Updates:** Updated map pins in place by stable waypoint ID instead of wiping and recreating all pins on route edits or map toggles.

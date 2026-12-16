@@ -75,6 +75,79 @@ namespace ValheimModShared
             }
         }
 
+        /// <summary>
+        /// Migrates a legacy BepInEx .cfg file to the current ConfigFile path if the new
+        /// file does not exist yet and one of the legacy filenames is present in BepInEx/config/.
+        /// Call this in Awake() BEFORE Config.Bind(...) so BepInEx loads the migrated values.
+        /// </summary>
+        public static bool TryMigrateBepInExConfig(
+            ConfigFile targetConfig,
+            IEnumerable<string> legacyFileNames,
+            out string? migratedFromPath,
+            out string? error,
+            bool backupLegacyFile = true)
+        {
+            migratedFromPath = null;
+            error = null;
+
+            if (targetConfig == null || legacyFileNames == null)
+            {
+                return false;
+            }
+
+            string targetPath = targetConfig.ConfigFilePath;
+            if (File.Exists(targetPath))
+            {
+                return false;
+            }
+
+            string? configDir = Path.GetDirectoryName(targetPath);
+            if (string.IsNullOrEmpty(configDir) || !Directory.Exists(configDir))
+            {
+                return false;
+            }
+
+            foreach (string legacyName in legacyFileNames)
+            {
+                if (string.IsNullOrWhiteSpace(legacyName))
+                {
+                    continue;
+                }
+
+                string candidatePath = Path.Combine(configDir, legacyName.Trim());
+                if (string.Equals(candidatePath, targetPath, StringComparison.OrdinalIgnoreCase) ||
+                    !File.Exists(candidatePath))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    File.Copy(candidatePath, targetPath, overwrite: false);
+                    targetConfig.Reload();
+
+                    if (backupLegacyFile)
+                    {
+                        string backupPath = candidatePath + ".migrated.bak";
+                        if (!File.Exists(backupPath))
+                        {
+                            File.Move(candidatePath, backupPath);
+                        }
+                    }
+
+                    migratedFromPath = candidatePath;
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    error = ex.Message;
+                    return false;
+                }
+            }
+
+            return false;
+        }
+
         public static bool TryWriteAllTextAtomic(string filePath, string content, out string? error)
         {
             error = null;

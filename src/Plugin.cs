@@ -12,9 +12,9 @@ namespace RavenRoute
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string PluginGuid = "com.ravenroute.valheim";
+        public const string PluginGuid = "myrkforge.ravenroute";
         public const string PluginName = "RavenRoute";
-        public const string PluginVersion = "1.0.3";
+        public const string PluginVersion = "1.0.4";
 
         private Harmony? _harmony;
         private DiagnosticLogger? _diagnosticLogger;
@@ -83,6 +83,12 @@ namespace RavenRoute
 
         private void Awake()
         {
+            bool migratedConfig = FileConfigIO.TryMigrateBepInExConfig(
+                            Config,
+                            new[] { "com.ravenroute.valheim.cfg"},
+                            out string? migratedFromPath,
+                            out string? migrationError);
+
             BindConfig();
 
             _diagnosticLogger = new DiagnosticLogger(
@@ -91,6 +97,16 @@ namespace RavenRoute
                 logFileName: "ravenroute-debug.log",
                 debugEnabled: _debugLogging!,
                 fileLoggingEnabled: _writeDebugLogFile!);
+
+            if (migratedConfig && migratedFromPath != null)
+            {
+                _diagnosticLogger.Info(
+                    $"[Config] Migrated legacy config '{System.IO.Path.GetFileName(migratedFromPath)}' -> '{System.IO.Path.GetFileName(Config.ConfigFilePath)}'.");
+            }
+            else if (migrationError != null)
+            {
+                _diagnosticLogger.Warn($"[Config] Failed migrating legacy config: {migrationError}");
+            }
 
             _diagnosticLogger.Info($"{PluginName} v{PluginVersion} initializing (Segment 3: In-World Wingtip HUD).");
             _diagnosticLogger.Debug($"Diagnostic file path: {_diagnosticLogger.LogFilePath}");
@@ -566,13 +582,13 @@ namespace RavenRoute
             _debugLogging = Config.Bind(
                 "Diagnostics",
                 "DebugLogging",
-                true,
+                false,
                 "Emit verbose diagnostic events (Large Map transitions, reflection probes, queue snapshots, HUD visibility).");
 
             _writeDebugLogFile = Config.Bind(
                 "Diagnostics",
                 "WriteDebugLogFile",
-                true,
+                false,
                 "Mirror RavenRoute log lines to BepInEx/config/RavenRoute/ravenroute-debug.log.");
 
             _logRawMapInputs = Config.Bind(

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.4] - 2026-12-16
+### Changed
+- **Unified Config Filename & Migration:** Standardized the BepInEx plugin GUID to `myrkforge.RavenRoute` (`myrkforge.RavenRoute.cfg`) and added automatic first-run migration from the legacy `com.ravenroute.valheim.cfg` file (backing up the legacy file as `.migrated.bak`).
+- **Default Logging:** Disabled verbose debug logging by default for normal gameplay.
+
 ## [1.0.3] - 2026-12-14
 ### Changed
 - **In-Place Map Pin Updates:** Refactored map pin management onto the shared `ValheimModShared` in-place `Minimap.PinData` layer keyed by stable waypoint ID, updating positions, labels, and active/queued/grave icons in place without wiping and recreating pins on route edits or map toggles.
